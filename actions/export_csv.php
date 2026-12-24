@@ -38,7 +38,7 @@ if ($out === false) {
 // UTF-8 BOM for Excel compatibility
 fwrite($out, "\xEF\xBB\xBF");
 
-fputcsv($out, ['ID', 'Title', 'Description', 'Priority', 'Status', 'Due date', 'Created', 'Tags']);
+fputcsv($out, ['ID', 'Title', 'Description', 'Priority', 'Status', 'Due date', 'Created', 'Tags'], ',', '"', '');
 
 foreach ($tasks as $task) {
     fputcsv($out, [
@@ -50,7 +50,7 @@ foreach ($tasks as $task) {
         (string)($task['due_date'] ?? ''),
         (string)$task['created_at'],
         csv_safe((string)($task['tag_list'] ?? '')),
-    ]);
+    ], ',', '"', '');
 }
 
 fclose($out);

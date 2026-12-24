@@ -154,4 +154,32 @@ require_once __DIR__ . '/../includes/header.php';
     </form>
 </div>
 
+
+<?php
+require_once __DIR__ . '/../classes/Tag.php';
+$_manageTags = Tag::getAll();
+$_manageCsrf = csrf_token();
+?>
+<section class="tag-manage-section" style="margin-top: 1.5rem;" id="manage-tags">
+    <h2>Manage tags</h2>
+    <p>Deleting a tag removes it from every task linked to it and reloads this page. Tasks themselves stay intact.</p>
+    <?php if (empty($_manageTags)): ?>
+        <p class="due-none">No tags yet. Add one above when saving a task.</p>
+    <?php else: ?>
+        <div class="tag-manage-list">
+            <?php foreach ($_manageTags as $_tg): ?>
+                <div class="tag-manage-item">
+                    <span><?= e((string)$_tg['tag_name']) ?> (<?= (int)($_tg['active_count'] ?? 0) ?>)</span>
+                    <form method="POST" action="../actions/tag_delete.php" data-confirm="Delete tag &quot;<?= e((string)$_tg['tag_name']) ?>&quot; from all tasks?">
+                        <input type="hidden" name="csrf_token" value="<?= e($_manageCsrf) ?>">
+                        <input type="hidden" name="tag_id" value="<?= (int)$_tg['tag_id'] ?>">
+                        <input type="hidden" name="return_to" value="create_task">
+                        <button type="submit" class="tag-del-btn">Delete</button>
+                    </form>
+                </div>
+            <?php endforeach; ?>
+        </div>
+    <?php endif; ?>
+</section>
+
 <?php require_once __DIR__ . '/../includes/footer.php'; ?>

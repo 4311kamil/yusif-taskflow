@@ -8,15 +8,26 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     redirect_to('../pages/analytics.php');
 }
 
+$returnTo = (string)($_POST['return_to'] ?? 'analytics');
+$taskId = filter_input(INPUT_POST, 'task_id', FILTER_VALIDATE_INT) ?: 0;
+
+if ($returnTo === 'create_task') {
+    $redirectUrl = '../pages/create_task.php';
+} elseif ($returnTo === 'edit_task' && $taskId > 0) {
+    $redirectUrl = '../pages/edit_task.php?id=' . $taskId;
+} else {
+    $redirectUrl = '../pages/analytics.php';
+}
+
 if (!verify_csrf_token($_POST['csrf_token'] ?? null)) {
     set_flash('error', 'Session expired. Reload the page and try again.');
-    redirect_to('../pages/analytics.php');
+    redirect_to($redirectUrl);
 }
 
 $tagId = filter_input(INPUT_POST, 'tag_id', FILTER_VALIDATE_INT) ?: 0;
 if ($tagId <= 0) {
     set_flash('error', 'Invalid tag ID.');
-    redirect_to('../pages/analytics.php');
+    redirect_to($redirectUrl);
 }
 
 try {
@@ -35,4 +46,4 @@ try {
     set_flash('error', 'Could not delete the tag. Try again.');
 }
 
-redirect_to('../pages/analytics.php');
+redirect_to($redirectUrl);
